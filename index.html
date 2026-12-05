@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyQuery-RAG | Bahria University</title>
+<style>
+:root{--bg:#0b1017;--s1:#101722;--s2:#151d2b;--s3:#1b2536;--ln:#243146;--tx:#e8edf5;--mu:#8e9bb0;--ac:#5b8cff;--ac2:#3f6fe0;--acs:rgba(91,140,255,.14);--ok:#3ccf91;--wn:#f0b445;--er:#ef6b6b;--sh:0 8px 28px rgba(0,0,0,.35);
+--f:"Segoe UI",Inter,system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+[data-theme=light]{--bg:#f4f6fa;--s1:#fff;--s2:#fff;--s3:#eef2f8;--ln:#dde3ee;--tx:#16202f;--mu:#667389;--ac:#2f62e6;--ac2:#254fc0;--acs:rgba(47,98,230,.10);--ok:#12875c;--wn:#b87708;--er:#c93a3a;--sh:0 8px 24px rgba(30,50,90,.12)}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.6 var(--f);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr) 410px;height:100vh}
+.app.nopanel{grid-template-columns:272px minmax(0,1fr) 0}.app.nopanel .panel{display:none}
+/* sidebar */
+.side{background:var(--s1);border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:18px 14px;min-height:0}
+.brand{display:flex;gap:11px;align-items:center;padding:0 6px 18px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#5b8cff,#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:700;letter-spacing:.5px}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mu);font-size:12px}
+.new{display:flex;gap:8px;align-items:center;justify-content:center;background:var(--ac);color:#fff;border-radius:10px;padding:10px;font-weight:600;box-shadow:0 4px 14px var(--acs)}
+.new:hover{background:var(--ac2)}
+.sl{color:var(--mu);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:18px 8px 6px}
+#hist{flex:1;overflow:auto;min-height:0}
+.h{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h:hover{background:var(--s3);color:var(--tx)}.h.on{background:var(--acs);color:var(--tx)}
+.sf{border-top:1px solid var(--ln);padding-top:12px;display:grid;gap:10px;font-size:12px;color:var(--mu)}
+.sf .row{display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(60,207,145,.18)}
+.ghost{display:flex;gap:8px;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;color:var(--tx);background:var(--s2)}
+.ghost:hover{border-color:var(--ac)}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border-bottom:1px solid var(--ln);background:var(--bg)}
+.tabs{display:flex;background:var(--s2);border:1px solid var(--ln);border-radius:11px;padding:3px}
+.tab{padding:6px 16px;border-radius:8px;color:var(--mu);font-weight:600;white-space:nowrap}.tab.on{background:var(--ac);color:#fff}
+.tools{display:flex;gap:6px;align-items:center}
+.ib{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--mu);border:1px solid transparent}.ib:hover{background:var(--s3);color:var(--tx)}
+.pill{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--ln);background:var(--s2);border-radius:99px;padding:4px 12px;font-size:12px;color:var(--mu);white-space:nowrap}
+#warn{background:rgba(240,180,69,.12);color:var(--wn);padding:8px 20px;font-size:13px;border-bottom:1px solid rgba(240,180,69,.3)}
+.scroll{flex:1;overflow:auto;padding:26px 20px 12px;min-height:0}
+.col{max-width:800px;margin:0 auto;display:grid;gap:22px}
+.u{justify-self:end;max-width:82%;background:var(--ac);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 15px;box-shadow:0 4px 14px var(--acs);white-space:pre-wrap}
+.a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+.av{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#5b8cff,#8b5cf6);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.ans{background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;display:grid;gap:13px;box-shadow:var(--sh);min-width:0}
+.ans.warn{border-color:rgba(240,180,69,.45)}
+.ah{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;border:1px solid}
+.badge.high{color:var(--ok);border-color:rgba(60,207,145,.4);background:rgba(60,207,145,.1)}.badge.med{color:var(--wn);border-color:rgba(240,180,69,.45);background:rgba(240,180,69,.1)}
+.chip{font-size:12px;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:2px 10px;background:var(--s3)}
+.lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600;margin-bottom:5px}
+.q{border-left:3px solid var(--ac);background:var(--acs);border-radius:0 10px 10px 0;padding:11px 15px;font-size:15.5px;line-height:1.65;white-space:pre-line}
+.cond{background:var(--s3);border:1px solid var(--ln);border-radius:10px;padding:9px 13px;white-space:pre-line}
+details.rel summary{cursor:pointer;color:var(--ac);font-weight:600;list-style:none}details.rel summary::-webkit-details-marker{display:none}
+.rel .cond{margin-top:8px}.rel small{display:block;color:var(--mu);margin-top:4px}
+.af{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--ln);padding-top:11px;color:var(--mu);font-size:12.5px}
+.cite{display:flex;gap:7px;align-items:center;min-width:0}.cite span{overflow-wrap:anywhere}
+.acts{display:flex;gap:4px}.act{display:flex;gap:6px;align-items:center;border-radius:8px;padding:5px 10px;color:var(--mu)}.act:hover{background:var(--s3);color:var(--tx)}
+.note{background:var(--acs);border:1px solid var(--ln);border-radius:10px;padding:7px 12px;font-size:13px}.note button{color:var(--ac);font-weight:600;text-decoration:underline}
+.parts{display:grid;gap:16px;min-width:0}.pq{display:flex;gap:9px;align-items:center;font-weight:600;margin-bottom:8px}.pq span{width:22px;height:22px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;font-size:12px;flex:none}
+.hint{color:var(--mu);font-size:13px}
+.empty{max-width:700px;margin:6vh auto 0;text-align:center}
+.empty h2{font-size:28px;letter-spacing:-.02em;margin-bottom:8px}.empty p{color:var(--mu);margin-bottom:26px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.sc{background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;transition:.15s}.sc:hover{border-color:var(--ac);transform:translateY(-1px)}
+.sc small{display:block;color:var(--ac);font-weight:600;margin-bottom:3px;font-size:12px}
+.comp{padding:10px 20px 16px}
+.box{max-width:800px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:var(--s2);border:1px solid var(--ln);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--sh)}
+.box:focus-within{border-color:var(--ac)}
+textarea{flex:1;resize:none;background:none;border:0;color:var(--tx);font:inherit;padding:8px 0;outline:0;max-height:140px;height:38px}
+textarea::placeholder{color:var(--mu)}
+#send{width:40px;height:40px;border-radius:11px;background:var(--ac);color:#fff;display:grid;place-items:center}#send:hover{background:var(--ac2)}#send:disabled{opacity:.45;cursor:default}
+.foot{max-width:800px;margin:8px auto 0;text-align:center;color:var(--mu);font-size:12px}
+.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--mu);animation:b 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px);opacity:.4}}@media(prefers-reduced-motion:reduce){.dots span{animation:none}.sc{transition:none}}
+.drop{border:2px dashed var(--ln);border-radius:16px;padding:42px 20px;text-align:center;cursor:pointer;background:var(--s2)}.drop:hover,.drop.over{border-color:var(--ac);background:var(--acs)}.drop b{font-size:16px}.drop p{color:var(--mu);margin-top:6px}
+/* panel */
+.panel{background:var(--s1);border-left:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
+.ph{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 18px;border-bottom:1px solid var(--ln);font-weight:600}
+.ptabs{display:flex;gap:4px;padding:10px 14px 0}.pt{padding:6px 12px;border-radius:8px;color:var(--mu);font-weight:600}.pt.on{background:var(--s3);color:var(--tx)}
+#pan{flex:1;overflow:auto;padding:14px 16px 24px;display:grid;gap:14px;align-content:start}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13px}.kv span:first-child{color:var(--mu)}.kv b{text-align:right}
+.bar{height:6px;background:var(--s3);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),#8b5cf6);border-radius:9px}
+.ts{display:flex;flex-wrap:wrap;gap:6px}.tg{background:var(--s3);border:1px solid var(--ln);border-radius:7px;padding:2px 9px;font-size:12.5px}.tg i{color:var(--mu);font-style:normal;margin-left:4px}
+.src{border:1px solid var(--ln);background:var(--s2);border-radius:12px;overflow:hidden}.src.best{border-color:var(--ac)}
+.sh{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 13px;text-align:left}
+.sh b{display:block;font-size:13px;overflow-wrap:anywhere}.sh small{color:var(--mu);font-size:12px}
+.sp{font-size:12px;font-weight:700;border-radius:7px;padding:2px 9px;border:1px solid;white-space:nowrap}
+.sb{display:none;padding:0 13px 13px}.src.open .sb{display:block}
+.sb p{max-height:210px;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:10px 12px;font-size:13px;margin:2px 0 10px;white-space:pre-line}
+mark{background:rgba(91,140,255,.35);color:inherit;border-radius:3px;padding:0 2px}
+.cm{display:grid;grid-template-columns:62px 1fr 36px;gap:8px;align-items:center;font-size:12px;color:var(--mu);margin:4px 0}
+@media(max-width:1260px){.app{grid-template-columns:272px minmax(0,1fr)}.panel{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);z-index:30;box-shadow:var(--sh);transform:translateX(100%);transition:transform .2s;display:flex!important}.app:not(.nopanel) .panel{transform:none}.app.nopanel{grid-template-columns:272px minmax(0,1fr)}}
+@media(max-width:820px){.app,.app.nopanel{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:0 auto 0 0;width:280px;z-index:40;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none;box-shadow:var(--sh)}.sg{grid-template-columns:1fr}.pill{display:none}}
+@media(min-width:821px){#menu{display:none}}
+</style>
+</head>
+<body>
+<div class="app nopanel" id="app">
+<aside class="side" id="side">
+  <div class="brand"><div class="logo">PQ</div><div><b>PolicyQuery-RAG</b><small>Bahria University</small></div></div>
+  <button class="new" id="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New conversation</button>
+  <div class="sl">Recent</div>
+  <div id="hist"></div>
+  <div class="sf">
+    <button class="ghost" id="goDoc"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload a photo or document</button>
+    <div class="row"><i class="dot"></i><span id="st">Loading index</span></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <button class="ib" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="tabs"><button class="tab on" data-v="ask">Ask</button><button class="tab" data-v="doc">Check a document</button></nav>
+    <div class="tools">
+      <span class="pill"><i class="dot"></i>Offline, no external AI</span>
+      <button class="ib" id="theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="ib" id="ptog" aria-label="Evidence panel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+    </div>
+  </div>
+  <div id="warn" hidden>Demo sample loaded. Add official Bahria University documents to the policies folder so answers reflect real policy.</div>
+  <div class="scroll" id="msgs"><div class="col" id="wrap"></div></div>
+  <div class="scroll" id="docv" hidden><div class="col">
+    <div class="drop" id="drop" tabindex="0" role="button"><b>Drop a photo, screenshot or document here</b><p>JPG, PNG, PDF or TXT, or paste a screenshot. Text is read on this computer and matched with the handbook. Nothing is saved.</p></div>
+    <input id="file" type="file" accept="image/*,.pdf,.txt,.md" hidden>
+    <div class="col" id="dres" style="max-width:none"></div>
+  </div></div>
+  <div class="comp" id="comp">
+    <div class="box"><textarea id="q" rows="1" placeholder="Ask about attendance, exams, fees, registration or conduct" aria-label="Your question"></textarea>
+    <button id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    <div class="foot">Answers are quoted from the official handbook. Please confirm important decisions with the relevant university office.</div>
+  </div>
+</main>
+
+<section class="panel" id="panel">
+  <div class="ph">Evidence<button class="ib" id="pclose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ptabs"><button class="pt on" data-p="src">Sources</button><button class="pt" data-p="ana">Analysis</button></div>
+  <div id="pan"></div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICO={copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',ev:'<svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>',doc:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'};
+const SUGG=[["Attendance","What is the minimum attendance required to sit in the final exam?"],["Registration","Until when can I withdraw from a course?"],["Conduct","What is the penalty for smoking or vaping on campus?"],["Financial aid","What happens to my degree if I don't repay the laptop loan?"]];
+let convs=[],cur=null,ptab="src",pdata=null,COPY=[];
+try{convs=JSON.parse(localStorage.getItem("pq")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("pq",JSON.stringify(convs.slice(0,30)))}catch(e){}};
+const active=()=>convs.find(c=>c.id===cur);
+const wide=()=>innerWidth>1260;
+function setPanel(open){$("#app").classList.toggle("nopanel",!open)}
+
+/* theme */
+(function(){let t=null;try{t=localStorage.getItem("pqt")}catch(e){}
+ document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")})();
+$("#theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("pqt",t)}catch(e){}};
+
+/* answer cards */
+function card(d,i){
+  if(d.parts)return `<div class="parts">`+d.parts.map((p,k)=>`<div><div class="pq"><span>${k+1}</span>${esc(p.question)}</div>${card(p,i)}</div>`).join("")+`</div>`;
+  if(d.error)return `<div class="ans warn">${esc(d.error)}</div>`;
+  let h="";
+  if(d.changes&&d.changes.length&&!d.rawUsed)h+=`<div class="note">Spelling adjusted: ${d.changes.map(c=>`<s>${esc(c.from)}</s> to <b>${esc(c.to)}</b>`).join(", ")}. <button data-raw="${i}">Use my original wording</button></div>`;
+  if(d.abstained)return `<div class="ans warn">${h}<div class="ah"><span class="badge med">No supported answer</span></div><div><b>${esc(d.message||"No sufficiently supported answer was found in the indexed policy documents.")}</b></div><div class="hint">Try rephrasing, or open the evidence panel to see the closest clauses. For official guidance, contact the relevant university office.</div><div class="af"><span></span><div class="acts"><button class="act" data-ev="${i}">${ICO.ev}Closest clauses</button></div></div></div>`;
+  COPY.push(d.rule+"\n\nSource: "+d.citation);const ci=COPY.length-1;
+  const rel=(d.related||[]).length?`<details class="rel"><summary>Also relevant (${d.related.length})</summary>${d.related.map(r=>`<div class="cond">${esc(r.text)}<small>${esc(r.citation)}</small></div>`).join("")}</details>`:"";
+  return `<article class="ans">${h}<div class="ah"><span class="badge ${d.level==="high"?"high":"med"}">${d.level==="high"?"Strong match":"Moderate match, please verify"}</span>${d.category?`<span class="chip">${esc(d.category)}</span>`:""}</div>
+  <div><div class="lbl">The handbook states</div><div class="q">${esc(d.rule)}</div></div>
+  ${(d.conditions||[]).map(c=>`<div><div class="lbl">Condition or exception</div><div class="cond">${esc(c)}</div></div>`).join("")}${rel}
+  <div class="af"><div class="cite">${ICO.doc}<span>${esc(d.citation)}</span></div><div class="acts"><button class="act" data-copy="${ci}">${ICO.copy}Copy</button><button class="act" data-ev="${i}">${ICO.ev}Evidence</button></div></div></article>`;
+}
+function renderChat(){
+  const c=active(),w=$("#wrap");
+  if(!c||!c.msgs.length){w.innerHTML=`<div class="empty"><h2>How can I help with university policy?</h2><p>Ask a question and get the exact handbook clause, with its source.</p><div class="sg">${SUGG.map(s=>`<button class="sc" data-s="${esc(s[1])}"><small>${s[0]}</small>${esc(s[1])}</button>`).join("")}</div></div>`;return}
+  w.innerHTML=c.msgs.map((m,i)=>m.role==="user"?`<div class="u">${esc(m.text)}</div>`:`<div class="a"><div class="av">PQ</div>${m.loading?`<div class="ans"><span class="dots"><span></span><span></span><span></span></span></div>`:card(m.data,i)}</div>`).join("");
+  $("#msgs").scrollTop=1e9;
+}
+$("#wrap").onclick=e=>{
+  const s=e.target.closest("[data-s]");if(s)return ask(s.dataset.s);
+  const r=e.target.closest("[data-raw]");if(r){const c=active(),i=+r.dataset.raw;return ask(c.msgs[i-1].text,true,i)}
+  const cp=e.target.closest("[data-copy]");if(cp){navigator.clipboard&&navigator.clipboard.writeText(COPY[+cp.dataset.copy]);cp.lastChild.textContent="Copied";setTimeout(()=>cp.lastChild.textContent="Copy",1400);return}
+  const ev=e.target.closest("[data-ev]");if(ev){const m=active().msgs[+ev.dataset.ev];if(m&&m.data){pdata=m.data;renderPanel();setPanel(true)}}
+};
+
+/* history */
+function renderHist(){$("#hist").innerHTML=convs.map(c=>`<button class="h ${c.id===cur?"on":""}" data-id="${c.id}" title="${esc(c.title)}">${esc(c.title)}</button>`).join("")||`<p class="hint" style="padding:6px 10px">No conversations yet</p>`}
+$("#hist").onclick=e=>{const b=e.target.closest(".h");if(!b)return;cur=+b.dataset.id;tab("ask");const c=active();renderHist();renderChat();const last=[...c.msgs].reverse().find(m=>m.data);pdata=last?last.data:null;renderPanel();$("#side").classList.remove("open")};
+function newConv(){cur=null;pdata=null;tab("ask");renderHist();renderChat();renderPanel();$("#side").classList.remove("open");$("#q").focus()}
+$("#new").onclick=newConv;$("#menu").onclick=()=>$("#side").classList.toggle("open");
+
+/* evidence panel */
+function renderPanel(){
+  const p=$("#pan"),d=pdata;
+  if(!d||d.error){p.innerHTML=`<p class="hint">Ask a question to see the matching clauses, the detected topic and how the answer was found.</p>`;return}
+  if(ptab==="ana"){const pc=Math.round((d.confidence||0)*100);
+    p.innerHTML=`<div><div class="kv"><span>Topic</span><b>${esc(d.category||"Not detected")}</b></div><div class="kv"><span>Confidence (${esc(d.classifier)})</span><b>${pc}%</b></div><div class="bar" style="margin:8px 0"><i style="width:${pc}%"></i></div>
+    <div class="kv"><span>Spelling</span><b>${d.changes&&d.changes.length?d.changes.map(c=>esc(c.from)+" to "+esc(c.to)).join(", "):"No changes"}</b></div><div class="kv"><span>Response time</span><b>${d.latency_ms??0} ms</b></div></div>
+    ${d.terms&&d.terms.length?`<div><div class="lbl">Key terms and weight</div><div class="ts">${d.terms.map(t=>`<span class="tg">${esc(t.term)}<i>${t.weight}</i></span>`).join("")}</div></div>`:""}
+    <p class="hint">Scores are retrieval scores from TF-IDF cosine similarity, phrase overlap and keyword coverage. They are not probabilities.</p>`;return}
+  p.innerHTML=(d.sources||[]).map((s,i)=>{
+    const col=s.score>=.35?"var(--ok)":s.score>=.2?"var(--wn)":"var(--er)";
+    let t=esc(s.text);if(s.evidence){const ev=esc(s.evidence);if(t.includes(ev))t=t.replace(ev,`<mark>${ev}</mark>`)}
+    const row=(n,v)=>`<div class="cm"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,v*100)}%"></i></div><span>${v.toFixed(2)}</span></div>`;
+    return `<div class="src ${s.evidence?"best open":""}"><button class="sh" data-t><span><b>${esc(s.doc)}</b><small>${esc([s.section,s.clause&&"Clause "+s.clause,"p. "+s.page].filter(Boolean).join(" · "))}</small></span><span class="sp" style="color:${col};border-color:${col}">${Math.round(s.score*100)}%</span></button><div class="sb"><p>${t}</p>${row("Cosine",s.cosine)}${row("N-gram",s.ngram)}${row("Keywords",s.keyword)}</div></div>`}).join("");
+}
+$("#pan").onclick=e=>{const b=e.target.closest("[data-t]");if(b)b.parentElement.classList.toggle("open")};
+document.querySelectorAll(".pt").forEach(b=>b.onclick=()=>{ptab=b.dataset.p;document.querySelectorAll(".pt").forEach(x=>x.classList.toggle("on",x===b));renderPanel()});
+$("#ptog").onclick=()=>setPanel($("#app").classList.contains("nopanel"));$("#pclose").onclick=()=>setPanel(false);
+
+/* ask */
+async function ask(text,raw=false,replaceIdx=null){
+  text=text.trim();if(!text||$("#send").disabled)return;
+  let c=active();
+  if(!c){c={id:Date.now(),title:text.slice(0,48),msgs:[]};convs.unshift(c);cur=c.id}
+  const prev=([...c.msgs].reverse().find(m=>m.role==="user")||{}).text||"";let idx;
+  if(replaceIdx!==null){idx=replaceIdx;c.msgs[idx]={role:"bot",loading:true}}
+  else{c.msgs.push({role:"user",text});idx=c.msgs.push({role:"bot",loading:true})-1}
+  $("#q").value="";$("#q").style.height="38px";$("#send").disabled=true;tab("ask");renderHist();renderChat();
+  try{
+    const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:text,raw,context:prev})});
+    const d=await r.json();d.rawUsed=raw;c.msgs[idx]={role:"bot",data:d};pdata=d;renderPanel();if(wide())setPanel(true);
+  }catch(e){c.msgs[idx]={role:"bot",data:{error:"Could not reach the server. Make sure app.py is running."}}}
+  $("#send").disabled=false;save();renderChat();$("#q").focus();
+}
+$("#send").onclick=()=>ask($("#q").value);
+$("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("#q").value)}};
+$("#q").oninput=e=>{e.target.style.height="38px";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"};
+
+/* tabs and document check */
+function tab(v){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#msgs").hidden=$("#comp").hidden=v==="doc";$("#docv").hidden=v!=="doc"}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.v));
+$("#goDoc").onclick=()=>{tab("doc");$("#side").classList.remove("open")};
+const dz=$("#drop");dz.onclick=()=>$("#file").click();
+dz.onkeydown=e=>{if(e.key==="Enter")$("#file").click()};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");if(e.dataTransfer.files[0])analyze(e.dataTransfer.files[0])};
+$("#file").onchange=e=>{if(e.target.files[0])analyze(e.target.files[0]);e.target.value=""};
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?e.clipboardData.files:[])][0];if(f){tab("doc");analyze(f)}});
+$("#dres").onclick=e=>{const b=e.target.closest("[data-ask]");if(b){tab("ask");ask(b.dataset.ask)}};
+async function analyze(f){
+  $("#dres").innerHTML=`<div class="ans"><span class="dots"><span></span><span></span><span></span></span> Reading ${esc(f.name||"image")}</div>`;
+  const fd=new FormData();fd.append("file",f,f.name||"pasted.png");
+  try{
+    const r=await fetch("/api/analyze",{method:"POST",body:fd});const d=await r.json();
+    if(!r.ok)throw new Error(d.error||"Could not read this file.");
+    $("#dres").innerHTML=`<div class="ans"><div class="lbl">Text found (${d.words} words)</div><details><summary class="hint" style="cursor:pointer">Show extracted text</summary><p class="hint" style="white-space:pre-wrap;margin-top:8px">${esc(d.text)}</p></details></div>`+
+    (d.matches.length?d.matches.map(m=>`<article class="ans"><div><div class="lbl">From your document</div><div class="cond">${esc(m.excerpt)}</div></div><div><div class="lbl">The handbook states</div><div class="q">${esc(m.rule)}</div></div>${(m.conditions||[]).map(c=>`<div class="cond">${esc(c)}</div>`).join("")}<div class="af"><div class="cite">${ICO.doc}<span>${esc(m.citation)}</span></div><button class="act" data-ask="${esc(m.excerpt)}">Ask about this</button></div></article>`).join(""):`<div class="ans warn">No matching handbook clauses were found in this document.</div>`);
+  }catch(e){$("#dres").innerHTML=`<div class="ans warn">${esc(e.message)}</div>`}
+}
+
+/* status */
+async function stats(){
+  try{const s=await(await fetch("/api/stats")).json();
+    $("#st").textContent=`${s.documents} document, ${s.chunks} clauses · ${s.version||"OLD app.py"}`;$("#warn").hidden=!s.demo}
+  catch(e){$("#st").textContent="Server not reachable"}
+}
+stats();renderHist();renderChat();renderPanel();if(wide()&&false)setPanel(true);
+</script>
+</body>
+</html>
